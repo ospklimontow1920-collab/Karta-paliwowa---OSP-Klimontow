@@ -63,7 +63,7 @@ function su(v){S.unit=v;dbm()?w(DB.doc('meta/unit').set({v})):sv()}
 function seed(){Object.keys(D).forEach((k,i)=>{if(!S.n[k]){const o=J(D[k]);delete o.src;o.o=i+1;S.n[k]=o;pn(k)}});R()}
 const hasLoc=()=>Object.keys(LOC.n).length||LOC.en.length||LOC.rf.length;
 function imp(){let i=0;for(const k in LOC.n){const o=J(LOC.n[k]);o.o=o.o||++i;S.n[k]=o;pn(k)}LOC.en.forEach(e=>pe(J(e)));LOC.rf.forEach(x=>pr(J(x)));if(LOC.unit)su(LOC.unit);R()}
-function stt(){$('#st').textContent=ERR||{load:'Łączenie z synchronizacją…',db:'● Synchronizacja włączona: dane są wspólne dla wszystkich urządzeń i osób z dostępem do tej strony.',local:'Tryb lokalny: dane są tylko w tej przeglądarce i nie synchronizują się.'}[mode]}
+function stt(){const se=$('#st');if(!se)return;se.textContent=ERR||{load:'Łączenie z synchronizacją…',db:'● Synchronizacja włączona: dane są wspólne dla wszystkich urządzeń i osób z dostępem do tej strony.',local:'Tryb lokalny: dane są tylko w tej przeglądarce i nie synchronizują się.'}[mode]}
 function emp(){return `<div class="card"><p class="h">Lista sprzętu jest pusta</p><p class="note">Dodaj własny sprzęt w zakładce Normy („+ Dodaj sprzęt” lub „+ Dodaj pojazd”) albo wczytaj przykładowy zestaw.</p><button class="btn" onclick="seed()">Wczytaj przykładowy zestaw (OSP)</button> <button class="btn g" onclick="tab='n';R()">Przejdź do Norm</button>${dbm()&&hasLoc()?'<p class="note">Na tym urządzeniu są dane zapisane lokalnie (sprzed synchronizacji).</p><button class="btn g" onclick="imp()">Importuj dane z tego urządzenia</button>':''}</div>`}
 const gs=()=>Object.keys(S.n).map(k=>k+S.n[k].name).join('|');
 function ty(){const f=document.activeElement;return f&&$('#v').contains(f)&&/INPUT|SELECT/.test(f.tagName)}
@@ -116,14 +116,14 @@ function W(){if(!Object.keys(S.n).length)return emp();return `<div class="card">
 <div class="grid" style="margin-top:10px"><div style="grid-column:1/-1"><label for="pu">Cel użycia / trasa</label><input id="pu" type="text" placeholder="np. ćwiczenia, wyjazd do pożaru, rozruch konserwacyjny"></div></div>
 <div class="res"><div><span>Zużyte paliwo (wg norm)</span><br><b id="out">0,00 l</b></div><span id="det"></span></div>
 <button class="btn" onclick="add()">Dodaj wpis do dziennika</button></div>`}
-function W2(){const n=S.n[eq];let h='';
+function W2(){const n=S.n[eq];if(!n||!$('#fl'))return;let h='';
  if(n.t==='v')h=fld('k0','Stan licznika – początkowy (km)',lastKm())+fld('k1','Stan licznika – końcowy (km)','')+fld('auto','Praca autopompy (min)','')+fld('idle','Praca na jałowych obrotach / postój (min)','');
  else h=fld('load','Czas pracy pod obciążeniem (min)','')+fld('idle','Czas na jałowych obrotach (min)','');
  $('#fl').innerHTML=h;pv()}
 function gv(){const o={};['k0','k1','auto','idle','load'].forEach(k=>{const e=$('#'+k);if(e)o[k]=e.value===''?null:+e.value});return o}
-function pv(){const q=gv(),n=S.n[eq],l=calc(q,eq);$('#out').textContent=f2(l)+' l';
+function pv(){if(!$('#out')||!S.n[eq])return;const q=gv(),n=S.n[eq],l=calc(q,eq);$('#out').textContent=f2(l)+' l';
  $('#det').innerHTML=n.t==='v'?`Dystans: ${f2(Math.max(0,(q.k1||0)-(q.k0||0)))} km<br>Norma: ${n.per100} l/100 km · autopompa ${n.auto} l/h · postój ${n.idle} l/h`:`Norma: ${n.load} l/h (obciążenie) · ${n.idle} l/h (jałowe)`+(n.oilr?`<br>Olej 2T (mieszanka 1:${n.oilr}): ${Math.round(l*1000/n.oilr)} ml`:'')}
-function add(){const q=gv(),n=S.n[eq];
+function add(){const q=gv(),n=S.n[eq];if(!n)return;
  if(n.t==='v'&&(q.k0==null||q.k1==null||q.k1<q.k0)){$('#det').textContent='Uzupełnij licznik: stan końcowy musi być ≥ początkowego.';return}
  const l=calc(q,eq);if(!(l>0)){$('#det').textContent='Wpisz czas pracy lub przejechane kilometry.';return}
  pe(Object.assign({id:Date.now(),ts:Date.now(),dt:$('#dt').value||today(),eq:eq,pu:$('#pu').value,nm:n.name},q,{l:l,oil:n.oilr?l*1000/n.oilr:0}));tab='d';R()}
