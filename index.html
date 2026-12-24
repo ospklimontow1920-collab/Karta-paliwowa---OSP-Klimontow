@@ -32,7 +32,7 @@ td input{min-width:70px;padding:5px}.neg{color:var(--ac);font-weight:600}.pos{co
 </style></head><body><main>
 <h1>Karta paliwowa</h1>
 <p class="sub" id="st"></p>
-<details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--mu);font-size:13px">Diagnostyka synchronizacji</summary><pre id="dgb" style="white-space:pre-wrap;font-size:12px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px"></pre></details>
+<details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--mu);font-size:13px">Diagnostyka synchronizacji</summary><button class="btn g" style="margin:8px 0" onclick="window.dgTest?dgTest():dg('Test niedostępny: Firebase nie jest skonfigurowany lub się nie załadował')">Sprawdź połączenie z serwerem</button><pre id="dgb" style="white-space:pre-wrap;font-size:12px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px"></pre></details>
 <div id="lg" class="card" hidden><p class="h">Logowanie</p><div class="grid"><div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"></div><div><label for="pw">Hasło</label><input id="pw" type="password" autocomplete="current-password"></div></div><button class="btn" id="lgb">Zaloguj</button> <button class="btn g" id="lgl" style="margin-top:12px">Pracuj lokalnie (bez synchronizacji)</button><p class="note" id="lge"></p></div>
 <button id="lo" class="btn g" hidden style="margin-bottom:10px">Wyloguj</button><div class="card" style="padding:10px"><label for="un">Jednostka / nazwa karty</label><input id="un" type="text" placeholder="np. OSP Kowalewo" onchange="su(this.value)"></div>
 <nav id="nav"></nav><div id="v"><noscript>Ta strona wymaga JavaScript. Otwórz plik w przeglądarce Chrome, a nie w podglądzie pliku.</noscript></div>
@@ -166,12 +166,18 @@ stt();R();start();
 <script type="module" onerror="window.dg&&dg('BŁĄD: nie udało się załadować Firebase SDK z gstatic.com (brak internetu, blokada reklam lub sieci).')">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,deleteDoc,onSnapshot,getDocFromServer,waitForPendingWrites}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const c=window.FIREBASE_CONFIG,g=id=>document.getElementById(id),dg=window.dg||function(){};dg("Moduł Firebase załadowany");
 if(c&&c.apiKey&&!/WKLEJ/.test(c.apiKey)){
  const app=initializeApp(c),auth=getAuth(app),fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}),base="cards/"+(window.CARD_ID||"main")+"/";
  const ad={doc:p=>{const r=doc(fs,base+p);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(f,e)=>onSnapshot(r,s=>f({exists:s.exists(),data:()=>s.data()}),er=>{dg("BŁĄD odczytu "+p+": "+er.code);e&&e(er)})}},
-  collection:p=>{const r=collection(fs,base+p);return{onSnapshot:(f,e)=>onSnapshot(r,s=>{dg("Odczyt "+p+": "+s.docs.length+" dok."+(s.metadata.fromCache?" (z pamięci podręcznej, serwer jeszcze nie odpowiedział)":" (z serwera)"));f({docs:s.docs})},er=>{dg("BŁĄD odczytu "+p+": "+er.code+" – "+er.message);e&&e(er)})}}};
+  collection:p=>{const r=collection(fs,base+p);return{onSnapshot:(f,e)=>onSnapshot(r,s=>{dg("Odczyt "+p+": "+s.docs.length+" dok."+(s.metadata.fromCache?" (z pamięci podręcznej – to jeszcze nie dowód połączenia z serwerem)":" (z serwera)"));f({docs:s.docs})},er=>{dg("BŁĄD odczytu "+p+": "+er.code+" – "+er.message);e&&e(er)})}}};
+ const T=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j({code:"timeout"}),ms))]),er2=e=>(e.code||e.message)+(e.code==="timeout"?" (serwer nie odpowiedział w 10 s)":"");
+ window.dgTest=async()=>{dg("--- Test połączenia z serwerem ---");
+  try{await T(getDocFromServer(doc(fs,base+"meta/ping")),10000);dg("1. Odczyt z serwera: OK")}catch(e){dg("1. Odczyt z serwera: BŁĄD "+er2(e))}
+  try{await T(setDoc(doc(fs,base+"meta/ping"),{t:Date.now(),by:(auth.currentUser||{}).email||""}),10000);dg("2. Zapis potwierdzony przez serwer: OK")}catch(e){dg("2. Zapis: BŁĄD "+er2(e))}
+  try{await T(waitForPendingWrites(fs),10000);dg("3. Wszystkie zapisy z kolejki dotarły na serwer: OK")}catch(e){dg("3. Zapisy z kolejki NIE dotarły na serwer: "+er2(e))}
+  dg("--- Koniec testu ---")};
  let done=false;
  onAuthStateChanged(auth,u=>{dg(u?"Zalogowano jako "+u.email:"Niezalogowany – pokazuję formularz logowania");if(u){g("lg").hidden=true;g("lo").hidden=false;if(!done){done=true;window._fbres(ad)}}else{if(done){location.reload();return}window._fblogin=1;g("lg").hidden=false;g("lo").hidden=true;if(window.R)window.R()}});
  g("lgb").onclick=()=>{g("lge").textContent="";signInWithEmailAndPassword(auth,g("em").value.trim(),g("pw").value).catch(e=>{dg("Logowanie nieudane: "+e.code);g("lge").textContent="Nie udało się zalogować ("+(e.code||"błąd")+")."})};
