@@ -4,7 +4,7 @@
 <title>Karta paliwowa – pojazd i sprzęt spalinowy</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3261e">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<script>window.fbReady=new Promise(function(r){window._fbres=r})</script><script src="config.js"></script>
+<script>window.fbReady=new Promise(function(r){window._fbres=r});window._dg=[];window.dg=function(m){_dg.push(new Date().toLocaleTimeString()+'  '+m);var e=document.getElementById('dgb');if(e)e.textContent=_dg.join('\n')};dg('Adres strony: '+location.host)</script><script src="config.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--sf:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#dcdad2;--ac:#b3261e;--ac2:#fbe9e7;--ok:#2e6b3a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161615;--sf:#222220;--tx:#eeede8;--mu:#a09f97;--bd:#3a3935;--ac:#ff6b5f;--ac2:#3a2220;--ok:#6fcf86}}
@@ -32,6 +32,7 @@ td input{min-width:70px;padding:5px}.neg{color:var(--ac);font-weight:600}.pos{co
 </style></head><body><main>
 <h1>Karta paliwowa</h1>
 <p class="sub" id="st"></p>
+<details style="margin-bottom:10px"><summary style="cursor:pointer;color:var(--mu);font-size:13px">Diagnostyka synchronizacji</summary><pre id="dgb" style="white-space:pre-wrap;font-size:12px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px"></pre></details>
 <div id="lg" class="card" hidden><p class="h">Logowanie</p><div class="grid"><div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"></div><div><label for="pw">Hasło</label><input id="pw" type="password" autocomplete="current-password"></div></div><button class="btn" id="lgb">Zaloguj</button> <button class="btn g" id="lgl" style="margin-top:12px">Pracuj lokalnie (bez synchronizacji)</button><p class="note" id="lge"></p></div>
 <button id="lo" class="btn g" hidden style="margin-bottom:10px">Wyloguj</button><div class="card" style="padding:10px"><label for="un">Jednostka / nazwa karty</label><input id="un" type="text" placeholder="np. OSP Kowalewo" onchange="su(this.value)"></div>
 <nav id="nav"></nav><div id="v"><noscript>Ta strona wymaga JavaScript. Otwórz plik w przeglądarce Chrome, a nie w podglądzie pliku.</noscript></div>
@@ -51,7 +52,7 @@ const J=o=>JSON.parse(JSON.stringify(o)),E0=()=>({n:{},en:[],rf:[],unit:''});
 let LOC=ld(),S=E0(),DB=null,DL=null,mode='load',ERR='',pend=0,sig='',tab='w',eq='',arm=null;
 function ld(){try{const s=JSON.parse(localStorage.getItem('kp3')||localStorage.getItem('kp2'));if(s&&s.n){s.unit=s.unit||'';s.en=s.en||[];s.rf=s.rf||[];for(const k in D){if(s.n[k]&&s.n[k].oilr===undefined&&D[k].oilr)s.n[k].oilr=D[k].oilr}return s}}catch(e){}return E0()}
 function sv(){if(mode==='local')try{localStorage.setItem('kp3',JSON.stringify(S))}catch(e){}}
-const w=p=>{if(p&&p.catch)p.catch(er=>{ERR='Błąd zapisu ('+((er&&er.code)||'?')+'): zmiana mogła się nie zapisać. Do zapisu potrzebny jest dostęp Współautora.';stt()})};
+const w=p=>{if(p&&p.catch)p.catch(er=>{window.dg&&dg('BŁĄD zapisu: '+(er&&er.code)+' – '+(er&&er.message));ERR='Błąd zapisu ('+((er&&er.code)||'?')+'): zmiana mogła się nie zapisać. Do zapisu potrzebny jest dostęp Współautora.';stt()})};
 const dbm=()=>mode==='db';
 function pn(k){dbm()?w(DB.doc('equipment/'+k).set(J(S.n[k]))):sv()}
 function dq(k){dbm()?w(DB.doc('equipment/'+k).delete()):sv()}
@@ -90,6 +91,8 @@ function X(){return `<div class="card"><p class="h">Eksport i kopia zapasowa</p>
 <p class="h" style="margin-top:14px">Wczytaj kopię zapasową</p><input type="file" accept=".json,application/json" onchange="rd(this.files[0])"><p class="note">Wpisy z kopii są dodawane do istniejących, bez duplikatów.</p></div>`}
 async function start(){
  const c=window.FIREBASE_CONFIG;
+ if(!c)dg('BŁĄD: nie wczytano config.js lub ma błąd składni (brak window.FIREBASE_CONFIG). Sprawdź, czy config.js leży obok index.html oraz czy wartości mają cudzysłowy i przecinki.');
+ else{const bad=['apiKey','authDomain','projectId','appId'].filter(k=>!c[k]||/WKLEJ/.test(c[k]));if(bad.length)dg('W config.js nie uzupełniono: '+bad.join(', '));else{dg('config.js uzupełniony, projekt: '+c.projectId);if(String(c.authDomain).indexOf(c.projectId)!==0)dg('Uwaga: authDomain ('+c.authDomain+') nie pasuje do projectId ('+c.projectId+'). Skopiuj wszystkie wartości z tej samej aplikacji internetowej.')}}
  if(!c||!c.apiKey||/WKLEJ/.test(c.apiKey)){mode='local';S=LOC;stt();R();return}
  let db=null;const to=setTimeout(()=>{if(mode==='load'&&!window._fblogin){ERR='Nie udało się połączyć z Firebase (brak internetu?). Tryb lokalny.';mode='local';S=LOC;stt();R()}},12000);
  try{db=await window.fbReady}catch(e){}
@@ -160,18 +163,18 @@ function R(){pend=0;sig=gs();if(!S.n[eq])eq=Object.keys(S.n)[0]||'';nav();
  $('#v').innerHTML={w:W,d:Dz,b:B,n:N,x:X}[tab]();if(tab==='w'&&eq)W2();const u=$('#un');if(u&&document.activeElement!==u)u.value=S.unit||''}
 stt();R();start();
 </script>
-<script type="module">
+<script type="module" onerror="window.dg&&dg('BŁĄD: nie udało się załadować Firebase SDK z gstatic.com (brak internetu, blokada reklam lub sieci).')">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const c=window.FIREBASE_CONFIG,g=id=>document.getElementById(id);
+const c=window.FIREBASE_CONFIG,g=id=>document.getElementById(id),dg=window.dg||function(){};dg("Moduł Firebase załadowany");
 if(c&&c.apiKey&&!/WKLEJ/.test(c.apiKey)){
  const app=initializeApp(c),auth=getAuth(app),fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}),base="cards/"+(window.CARD_ID||"main")+"/";
- const ad={doc:p=>{const r=doc(fs,base+p);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(f,e)=>onSnapshot(r,s=>f({exists:s.exists(),data:()=>s.data()}),e)}},
-  collection:p=>{const r=collection(fs,base+p);return{onSnapshot:(f,e)=>onSnapshot(r,s=>f({docs:s.docs}),e)}}};
+ const ad={doc:p=>{const r=doc(fs,base+p);return{set:d=>setDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(f,e)=>onSnapshot(r,s=>f({exists:s.exists(),data:()=>s.data()}),er=>{dg("BŁĄD odczytu "+p+": "+er.code);e&&e(er)})}},
+  collection:p=>{const r=collection(fs,base+p);return{onSnapshot:(f,e)=>onSnapshot(r,s=>{dg("Odczyt "+p+": "+s.docs.length+" dok."+(s.metadata.fromCache?" (z pamięci podręcznej, serwer jeszcze nie odpowiedział)":" (z serwera)"));f({docs:s.docs})},er=>{dg("BŁĄD odczytu "+p+": "+er.code+" – "+er.message);e&&e(er)})}}};
  let done=false;
- onAuthStateChanged(auth,u=>{if(u){g("lg").hidden=true;g("lo").hidden=false;if(!done){done=true;window._fbres(ad)}}else{if(done){location.reload();return}window._fblogin=1;g("lg").hidden=false;g("lo").hidden=true;if(window.R)window.R()}});
- g("lgb").onclick=()=>{g("lge").textContent="";signInWithEmailAndPassword(auth,g("em").value.trim(),g("pw").value).catch(e=>{g("lge").textContent="Nie udało się zalogować ("+(e.code||"błąd")+")."})};
+ onAuthStateChanged(auth,u=>{dg(u?"Zalogowano jako "+u.email:"Niezalogowany – pokazuję formularz logowania");if(u){g("lg").hidden=true;g("lo").hidden=false;if(!done){done=true;window._fbres(ad)}}else{if(done){location.reload();return}window._fblogin=1;g("lg").hidden=false;g("lo").hidden=true;if(window.R)window.R()}});
+ g("lgb").onclick=()=>{g("lge").textContent="";signInWithEmailAndPassword(auth,g("em").value.trim(),g("pw").value).catch(e=>{dg("Logowanie nieudane: "+e.code);g("lge").textContent="Nie udało się zalogować ("+(e.code||"błąd")+")."})};
  g("lgl").onclick=()=>{done=true;g("lg").hidden=true;window._fbres(null)};
  g("lo").onclick=()=>signOut(auth);
 }
