@@ -4,7 +4,7 @@
 <title>Karta paliwowa – pojazd i sprzęt spalinowy</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3261e">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<script>window.fbReady=new Promise(function(r){window._fbres=r});window._dg=[];window.dg=function(m){_dg.push(new Date().toLocaleTimeString()+'  '+m);var e=document.getElementById('dgb');if(e)e.textContent=_dg.join('\n')};dg('Wersja pliku: 30.12.2026-E');dg('Adres strony: '+location.host)</script><script src="config.js"></script>
+<script>window.fbReady=new Promise(function(r){window._fbres=r});window._dg=[];window.dg=function(m){_dg.push(new Date().toLocaleTimeString()+'  '+m);var e=document.getElementById('dgb');if(e)e.textContent=_dg.join('\n')};dg('Wersja pliku: 30.12.2026-K');dg('Adres strony: '+location.host)</script><script src="config.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--sf:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#dcdad2;--ac:#b3261e;--ac2:#fbe9e7;--ok:#2e6b3a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161615;--sf:#222220;--tx:#eeede8;--mu:#a09f97;--bd:#3a3935;--ac:#ff6b5f;--ac2:#3a2220;--ok:#6fcf86}}
@@ -49,8 +49,8 @@ veh:{name:'Renault Midliner 1997 (diesel, autopompa)',t:'v',per100:25,auto:19,id
 saw:{name:'Piła STIHL MS 251',t:'e',oilr:50,load:1.075,idle:0.3,tank:0.39,fuel:'Pb95 + olej 2T',src:'Obciążenie: 1,075 l/h (dane STIHL, pełna moc). Jałowe: e (ok. 30% normy). Mieszanka 2T 1:50 (zalecenie STIHL dla oleju STIHL HP Ultra)'},
 fogo:{name:'Agregat FOGO FH 5001',t:'e',load:2.2,idle:0.8,tank:5.3,fuel:'Pb95',src:'Obciążenie: 2,2 l/h przy 75% obciążenia (dane sprzedawcy, silnik Honda GX270). Jałowe: e'},
 bzp:{name:'Pompa IBO BZP 30',t:'e',load:2.5,idle:0.8,tank:6.5,fuel:'Pb95',src:'Zbiornik 6,5 l (instrukcja IBO). Normy: e (producent nie podaje l/h)'},
-po3:{name:'Motopompa PO3',t:'e',oilr:25,load:6,idle:1.8,tank:'',fuel:'Pb95',src:'e: brak danych. Przyjęto między Niagarą a PO5; zmierz i popraw'},
-po5:{name:'Motopompa PO5 (Polonia)',t:'e',oilr:25,load:10,idle:3,tank:20,fuel:'Pb95',src:'Obciążenie: 10 l/h (zarządzenia OSP: 10–12 l/h). Zbiornik 20 l (Masłów). Jałowe: e'},
+po3:{name:'Motopompa PO3',t:'e',oilr:25,load:12,idle:3.6,nv:2,tank:'',fuel:'Pb95',src:'Obciążenie: 12 l/h (norma przyjęta w jednostce). Jałowe: 3,6 l/h (e, ok. 30% normy)'},
+po5:{name:'Motopompa PO5 (Polonia)',t:'e',oilr:25,load:12,idle:3.6,nv:2,tank:20,fuel:'Pb95',src:'Obciążenie: 12 l/h (norma przyjęta w jednostce). Jałowe: 3,6 l/h (e, ok. 30% normy)'},
 nia:{name:'Pompa pływająca NIAGARA 1',t:'e',load:0.93,idle:0.3,tank:1.8,fuel:'Pb95',src:'Obciążenie: 0,93 l/h (zarządzenie Gminy Masłów; inne gminy: 1,0). Zbiornik 1,8–2 l. Jałowe: e'}};
 const J=o=>JSON.parse(JSON.stringify(o)),E0=()=>({n:{},en:[],rf:[],op:{},unit:''});
 let LOC=ld(),S=E0(),DB=null,DL=null,mode='load',ERR='',pend=0,sig='',tab='w',eq='',arm=null,ed=null,ED=null,RD=null,fb='',fx='',fy='',OY={},MS='',ue=false;
@@ -72,12 +72,12 @@ function stt(){const se=$('#st');if(!se)return;se.textContent=ERR||{load:'Łącz
 function emp(){return `<div class="card"><p class="h">Lista sprzętu jest pusta</p><p class="note">Dodaj własny sprzęt w zakładce Normy („+ Dodaj sprzęt” lub „+ Dodaj pojazd”) albo wczytaj przykładowy zestaw.</p><button class="btn" onclick="seed()">Wczytaj przykładowy zestaw (OSP)</button> <button class="btn g" onclick="tab='n';R()">Przejdź do Norm</button>${dbm()&&hasLoc()?'<p class="note">Na tym urządzeniu są dane zapisane lokalnie (sprzed synchronizacji).</p><button class="btn g" onclick="imp()">Importuj dane z tego urządzenia</button>':''}</div>`}
 const gs=()=>Object.keys(S.n).map(k=>k+S.n[k].name).join('|');
 function ty(){const f=document.activeElement;return f&&$('#v').contains(f)&&/INPUT|SELECT/.test(f.tagName)}
-function upd(){if(tab==='w'&&gs()===sig)return;if(ty()){pend=1;return}R()}
+function upd(){mig();if(tab==='w'&&gs()===sig)return;if(ty()){pend=1;return}R()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!ty()){pend=0;R()}},300));
 const cq=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"',cm=x=>String(Math.round(x*100)/100).replace('.',','),cl=a=>a.map(cq).join(';');
 function build(t){const L=[],ok=(k,d)=>(!fx||k===fx)&&(!fy||yr(d)===fy);let nm;
- if(t==='d'){nm='dziennik';L.push(cl(['Data','Sprzęt','Rodzaj zdarzenia','Skąd','Przez co','Dokąd','Cel / trasa','Licznik pocz.','Licznik końc.','Autopompa (min)','Obciążenie (min)','Jałowe/postój (min)','Paliwo (l)','Olej 2T (ml)']));
-  S.en.filter(e=>ok(e.eq,e.dt)).sort((a,b)=>a.dt.localeCompare(b.dt)||(a.ts||0)-(b.ts||0)).forEach(e=>L.push(cl([e.dt,(S.n[e.eq]||{}).name||e.nm,e.ty,e.fr,e.vi,e.to,e.pu,e.k0,e.k1,e.auto,e.load,e.idle,cm(e.l),Math.round(e.oil||0)])))}
+ if(t==='d'){nm='dziennik';L.push(cl(['Data','Sprzęt','Obsługujący','Rodzaj zdarzenia','Skąd','Przez co','Dokąd','Cel / trasa','Licznik pocz.','Licznik końc.','Autopompa (min)','Obciążenie (min)','Jałowe/postój (min)','Paliwo (l)','Olej 2T (ml)']));
+  S.en.filter(e=>ok(e.eq,e.dt)).sort((a,b)=>a.dt.localeCompare(b.dt)||(a.ts||0)-(b.ts||0)).forEach(e=>L.push(cl([e.dt,(S.n[e.eq]||{}).name||e.nm,e.who,e.ty,e.fr,e.vi,e.to,e.pu,e.k0,e.k1,e.auto,e.load,e.idle,cm(e.l),Math.round(e.oil||0)])))}
  else if(t==='t'){nm='tankowania';L.push(cl(['Data','Sprzęt','Litry','Nr dokumentu','Załącznik']));
   S.rf.filter(x=>ok(x.eq,x.dt)).sort((a,b)=>a.dt.localeCompare(b.dt)).forEach(x=>L.push(cl([x.dt,(S.n[x.eq]||{}).name,cm(x.l),x.doc,x.att||''])))}
  else{nm='bilans';L.push(cl(['Rok','Sprzęt','Paliwo','Stan początkowy (l)','Pobrano (l)','Zużyto (l)','Pozostało (l)','Olej 2T zużyto (l)']));
@@ -113,7 +113,7 @@ async function start(){
  DB.doc('meta/unit').onSnapshot(sn=>{S.unit=sn.exists?(sn.data().v||''):'';upd()},()=>{})}
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f2=x=>(Math.round(x*100)/100).toFixed(2).replace('.',','),today=()=>new Date().toLocaleDateString('sv');
-const T={w:'Nowy wpis',d:'Dziennik',b:'Bilans',n:'Normy',x:'Eksport'};
+const T={w:'Nowy wpis',d:'Dziennik',b:'Bilans',k:'Karta pracy',n:'Normy',x:'Eksport'};
 function calc(q,id){const n=S.n[id],v=k=>+q[k]||0;
  if(n.t==='v')return Math.max(0,v('k1')-v('k0'))/100*n.per100+v('auto')/60*n.auto+v('idle')/60*n.idle;
  return v('load')/60*n.load+v('idle')/60*n.idle}
@@ -124,7 +124,7 @@ function fld(id,l,v,ex=''){return `<div><label for="${id}">${l}</label><input id
 function W(){if(!Object.keys(S.n).length)return emp();return `<div class="card"><div class="grid"><div><label for="eq">Pojazd / sprzęt</label><select id="eq" onchange="eq=this.value;W2()">${opts(eq)}</select></div>${fld('dt','Data',today(),'type="date" text-x').replace('type="number"','type="date"')}<div><label for="ty">Rodzaj zdarzenia</label><select id="ty">${tyo('')}</select></div></div>
 <div class="grid" id="fl" style="margin-top:10px"></div>
 <div class="grid" id="opw" hidden style="margin-top:10px">${fld('opl','Stan początkowy paliwa w zbiorniku (l) – pierwszy wpis w roku','')}<p class="note" id="oph" style="grid-column:1/-1;margin:0"></p></div>
-<div class="grid" style="margin-top:10px"><div style="grid-column:1/-1"><label for="pu">Cel użycia / trasa</label><input id="pu" type="text" placeholder="np. ćwiczenia, wyjazd do pożaru, rozruch konserwacyjny"></div></div>
+<div class="grid" style="margin-top:10px"><div style="grid-column:1/-1"><label for="who">Nazwisko i imię obsługującego</label><input id="who" type="text"></div><div style="grid-column:1/-1"><label for="pu">Cel użycia / trasa</label><input id="pu" type="text" placeholder="np. ćwiczenia, wyjazd do pożaru, rozruch konserwacyjny"></div></div>
 <div class="res"><div><span>Zużyte paliwo (wg norm)</span><br><b id="out">0,00 l</b></div><span id="det"></span></div>
 <button class="btn" onclick="add()">Dodaj wpis do dziennika</button></div>`}
 function W2(){const n=S.n[eq];if(!n||!$('#fl'))return;let h='';
@@ -137,7 +137,7 @@ function pv(){if(!$('#out')||!S.n[eq])return;opv();const q=gv(),n=S.n[eq],l=calc
 function add(){const q=gv(),n=S.n[eq];if(!n)return;
  if(n.t==='v'&&(q.k0==null||q.k1==null||q.k1<q.k0)){$('#det').textContent='Uzupełnij licznik: stan końcowy musi być ≥ początkowego.';return}
  const l=calc(q,eq);if(!(l>0)){$('#det').textContent='Wpisz czas pracy lub przejechane kilometry.';return}
- {const dt=$('#dt').value||today(),ob=$('#opw');if(ob&&!ob.hidden&&$('#opl').value!=='')po2(eq,yr(dt),+$('#opl').value);pe(Object.assign({id:Date.now(),ts:Date.now(),dt:dt,eq:eq,pu:$('#pu').value,nm:n.name,ty:$('#ty').value,fr:vf('fr'),vi:vf('vi'),to:vf('to')},q,{l:l,oil:n.oilr?l*1000/n.oilr:0}))}tab='d';R()}
+ {const dt=$('#dt').value||today(),ob=$('#opw');if(ob&&!ob.hidden&&$('#opl').value!=='')po2(eq,yr(dt),+$('#opl').value);pe(Object.assign({id:Date.now(),ts:Date.now(),dt:dt,eq:eq,pu:$('#pu').value,nm:n.name,who:vf('who'),ty:$('#ty').value,fr:vf('fr'),vi:vf('vi'),to:vf('to')},q,{l:l,oil:n.oilr?l*1000/n.oilr:0}));if(n.t!=='v'){KK=eq;KY=yr(dt);KP='r'}}tab='d';R()}
 let AM='',AT=null;
 const AMsg=t=>{AM=t;const e=$('#am');if(e)e.textContent=t};
 const TY=['pożar','miejscowe zagrożenie','wyjazd gospodarczy','przepał'],tyo=v=>'<option value="">(wybierz)</option>'+TY.map(t=>`<option ${t===v?'selected':''}>${t}</option>`).join(''),yr=d=>String(d||'').slice(0,4),CY=()=>String(new Date().getFullYear()),vf=id=>$('#'+id)?$('#'+id).value.trim():'',rt=e=>[e.fr,e.vi,e.to].filter(Boolean).join(' -> ');
@@ -165,15 +165,15 @@ function rc(y){if(arm!=='rc'+y){arm='rc'+y;R();return}arm=null;let n=0,c=0;
 const ti=(k,p,v,wd)=>`<input type="text" placeholder="${p}" style="width:${wd||120}px;min-width:0" value="${esc(v)}" oninput="ED.${k}=this.value">`;
 function erow(){const n=S.n[ED.eq]||{t:'e'},v=n.t==='v';
  const f=v?`Licznik od ${nf('k0',ED.k0)} do ${nf('k1',ED.k1)} · autopompa ${nf('auto',ED.auto,70)} min · postój ${nf('idle',ED.idle,70)} min`:`obciążenie ${nf('load',ED.load,70)} min · jałowe ${nf('idle',ED.idle,70)} min`;
- return `<tr><td><input type="date" style="min-width:130px" value="${esc(ED.dt)}" oninput="ED.dt=this.value"></td><td><select onchange="eqs(this.value)">${opts(ED.eq)}</select></td><td><select onchange="ED.ty=this.value">${tyo(ED.ty)}</select></td><td style="white-space:normal">${f}</td><td style="white-space:normal">${v?ti('fr','Skąd',ED.fr)+' '+ti('vi','Przez co',ED.vi)+' '+ti('to','Dokąd',ED.to)+'<br>':''}${ti('pu','Cel użycia',ED.pu,200)}</td><td><b id="ep">${f2(calc(ED,ED.eq))} l</b></td><td style="white-space:normal"><button class="btn" style="margin:0 6px 4px 0;padding:6px 12px" onclick="sd()">Zapisz</button><button class="btn g" onclick="ec()">Anuluj</button><div class="note" id="em2">Po zapisie paliwo i olej zostaną przeliczone wg aktualnych norm.</div></td></tr>`}
+ return `<tr><td><input type="date" style="min-width:130px" value="${esc(ED.dt)}" oninput="ED.dt=this.value"></td><td><select onchange="eqs(this.value)">${opts(ED.eq)}</select></td><td><select onchange="ED.ty=this.value">${tyo(ED.ty)}</select></td><td style="white-space:normal">${f}</td><td style="white-space:normal">${v?ti('fr','Skąd',ED.fr)+' '+ti('vi','Przez co',ED.vi)+' '+ti('to','Dokąd',ED.to)+'<br>':''}${ti('pu','Cel użycia',ED.pu,200)} ${ti('who','Obsługujący',ED.who,160)}</td><td><b id="ep">${f2(calc(ED,ED.eq))} l</b></td><td style="white-space:normal"><button class="btn" style="margin:0 6px 4px 0;padding:6px 12px" onclick="sd()">Zapisz</button><button class="btn g" onclick="ec()">Anuluj</button><div class="note" id="em2">Po zapisie paliwo i olej zostaną przeliczone wg aktualnych norm.</div></td></tr>`}
 function Dz(){const rows=S.en.slice().sort((a,b)=>b.dt.localeCompare(a.dt)||(b.ts||0)-(a.ts||0));
  const sec=years().map(y=>{const L=rows.filter(e=>yr(e.dt)===y);let tot=0,to=0;
   const tr=L.map(e=>{tot+=e.l;to+=+e.oil||0;if(ed==='e'+e.id&&ED)return erow();
    const n=S.n[e.eq]||{name:e.nm||e.eq,t:e.k0!=null?'v':'e'};
    const d=n.t==='v'?`${f2((e.k1||0)-(e.k0||0))} km (${e.k0}→${e.k1}) · autopompa ${e.auto||0} min · postój ${e.idle||0} min`:`obciążenie ${e.load||0} min · jałowe ${e.idle||0} min`+(e.oil?` · olej ${Math.round(e.oil)} ml`:'');
-   const r2=[rt(e),e.pu].filter(Boolean).map(esc).join('<br>');
+   const r2=[rt(e),e.pu,e.who].filter(Boolean).map(esc).join('<br>');
    return `<tr><td>${esc(e.dt)}</td><td>${esc(n.name)}</td><td>${esc(e.ty)}</td><td>${d}</td><td style="white-space:normal">${r2}</td><td><b>${f2(e.l)}</b></td><td><button class="btn g" onclick="ee(${e.id})" ${S.n[e.eq]?'':'disabled'}>Edytuj</button> <button class="btn g" onclick="del(${e.id})">${arm===e.id?'Na pewno?':'Usuń'}</button></td></tr>`}).join('');
-  return dts('d'+y,y,`Karta paliwowa za rok ${y}${S.unit?' – '+esc(S.unit):''} (wpisów: ${L.length}, paliwo: ${f2(tot)} l)`,`<div class="tw"><table><tr><th>Data</th><th>Sprzęt</th><th>Rodzaj</th><th>Szczegóły</th><th>Trasa / cel</th><th>Litry</th><th></th></tr>${tr||'<tr><td colspan="7">Brak wpisów.</td></tr>'}</table></div><p class="note">Razem paliwo: <b>${f2(tot)} l</b>, olej 2T: <b>${f2(to/1000)} l</b>.</p><button class="btn g" style="margin-top:6px" onclick="rc('${y}')">${arm==='rc'+y?'Na pewno? Przelicz wpisy za '+y:'Przelicz wg aktualnych norm'}</button>`)}).join('');
+  return dts('d'+y,y,`Karta paliwowa/zużycie za rok ${y}${S.unit?' – '+esc(S.unit):''} (wpisów: ${L.length}, paliwo: ${f2(tot)} l)`,`<div class="tw"><table><tr><th>Data</th><th>Sprzęt</th><th>Rodzaj</th><th>Szczegóły</th><th>Trasa / cel</th><th>Litry</th><th></th></tr>${tr||'<tr><td colspan="7">Brak wpisów.</td></tr>'}</table></div><p class="note">Razem paliwo: <b>${f2(tot)} l</b>, olej 2T: <b>${f2(to/1000)} l</b>.</p><button class="btn g" style="margin-top:6px" onclick="rc('${y}')">${arm==='rc'+y?'Na pewno? Przelicz wpisy za '+y:'Przelicz wg aktualnych norm'}</button>`)}).join('');
  return `<div class="card"><p class="h">Dziennik wpisów</p>${MS?`<p class="note"><b>${esc(MS)}</b></p>`:''}<p class="note">Rok rozliczeniowy = rok kalendarzowy; starsze lata są zwinięte. „Edytuj” otwiera wiersz do zmian, „Usuń” kasuje po drugim kliknięciu, „Przelicz” liczy wpisy roku ponownie według aktualnych norm.</p><button class="btn g" onclick="tab='x';R()">Eksport do CSV / Excela</button></div>${sec}`}
 function del(id){if(arm===id){de(id);arm=null}else arm=id;R()}
 function acell(r){return r.att?`<button class="btn g" onclick="av(${r.id})" title="${esc(r.att)}">Podgląd</button> <button class="btn g" onclick="ad2(${r.id})">${arm==='a'+r.id?'Na pewno?':'Usuń plik'}</button>`:`<button class="btn g" onclick="AT=${r.id};$('#af').click()">Dodaj plik / zdjęcie</button>`}
@@ -213,19 +213,88 @@ function dr(id){if(arm===id){dr2(id);arm=null}else arm=id;R()}
 function N(){const c=(k,f,v)=>`<td><input type="number" min="0" step="any" value="${v==null?'':v}" aria-label="${f}" onchange="sn('${k}','${f}',this.value)"></td>`,
  t=(k,f,v,w)=>`<td><input type="text" style="min-width:${w}px" value="${esc(v)}" aria-label="${f}" onchange="st('${k}','${f}',this.value)"></td>`,d='<td>–</td>';
  const rows=Object.keys(S.n).map(k=>{const n=S.n[k],v=n.t==='v';
-  return `<tr>${t(k,'name',n.name,200)}<td>${v?'pojazd':'sprzęt'}</td>${t(k,'fuel',n.fuel,90)}${v?c(k,'per100',n.per100):d}${c(k,v?'auto':'load',v?n.auto:n.load)}${c(k,'idle',n.idle)}${c(k,'oilr',n.oilr)}${c(k,'tank',n.tank)}<td><button class="btn g" onclick="dn('${k}')">${arm===k?'Na pewno?':'Usuń'}</button></td></tr>`}).join('');
+  return `<tr>${t(k,'name',n.name,200)}${t(k,'nrew',n.nrew,110)}<td>${v?'pojazd':'sprzęt'}</td>${t(k,'fuel',n.fuel,90)}${v?c(k,'per100',n.per100):d}${c(k,v?'auto':'load',v?n.auto:n.load)}${c(k,'idle',n.idle)}${c(k,'oilr',n.oilr)}${c(k,'tank',n.tank)}<td><button class="btn g" onclick="dn('${k}')">${arm===k?'Na pewno?':'Usuń'}</button></td></tr>`}).join('');
  const src=Object.keys(S.n).filter(k=>D[k]).map(k=>`<p class="note"><b>${esc(D[k].name)}:</b> ${esc(D[k].src)}</p>`).join('');
- return `<div class="card"><p class="h">Normy zużycia i lista sprzętu (edytowalne)</p><div class="tw"><table><tr><th>Nazwa</th><th>Typ</th><th>Paliwo</th><th>l/100 km (pojazd)</th><th>Obciążenie lub autopompa (l/h)</th><th>Jałowe / postój (l/h)</th><th>Olej 2T (1:x)</th><th>Zbiornik (l)</th><th></th></tr>${rows}</table></div>
+ return `<div class="card"><p class="h">Normy zużycia i lista sprzętu (edytowalne)</p><div class="tw"><table><tr><th>Nazwa</th><th>Nr ewidencyjny sprzętu</th><th>Typ</th><th>Paliwo</th><th>l/100 km (pojazd)</th><th>Obciążenie lub autopompa (l/h)</th><th>Jałowe / postój (l/h)</th><th>Olej 2T (1:x)</th><th>Zbiornik (l)</th><th></th></tr>${rows}</table></div>
 <button class="btn" onclick="an('e')">+ Dodaj sprzęt</button> <button class="btn" onclick="an('v')">+ Dodaj pojazd</button>
-<p class="note">Zmieniasz nazwę, paliwo i normy wprost w tabeli. Olej 2T: wpisz x dla mieszanki 1:x (np. 50), puste pole = bez oleju. Olej jest liczony automatycznie z zużytego paliwa. Zmiana normy nie przelicza starych wpisów. Usunięcie sprzętu nie kasuje jego wpisów z dziennika.</p>${src}
+<p class="note">Zmieniasz nazwę, numer ewidencyjny, paliwo i normy wprost w tabeli. Na karcie pracy rodzaj, markę i typ aplikacja odczytuje z nazwy (np. „Piła STIHL MS 251”). Olej 2T: wpisz x dla mieszanki 1:x (np. 50), puste pole = bez oleju. Olej jest liczony automatycznie z zużytego paliwa. Zmiana normy nie przelicza starych wpisów. Usunięcie sprzętu nie kasuje jego wpisów z dziennika.</p>
+<div style="margin-top:12px;padding:12px;border:1px solid var(--bd);border-radius:10px;font-size:13px"><p class="h">Jak poprawnie dodać sprzęt</p><ol style="margin:0;padding-left:20px"><li>Kliknij „+ Dodaj sprzęt” (praca liczona w godzinach) albo „+ Dodaj pojazd” (km, autopompa, postój). Nowy wiersz pojawi się na końcu tabeli.</li><li>Nazwę wpisz w kolejności: <b>rodzaj, marka, model</b>, np. „Piła Husqvarna 450” lub „Agregat prądotwórczy Honda EG 4000”. Rodzaj zacznij wielką literą, kolejne jego słowa pisz małą. Z nazwy karta pracy odczytuje rodzaj, markę i typ.</li><li>Uzupełnij nr ewidencyjny sprzętu i rodzaj paliwa.</li><li>Sprzęt: podaj zużycie pod obciążeniem i na jałowych obrotach w l/h. Pojazd: l/100 km, autopompę i postój w l/h.</li><li>Silnik dwusuwowy: w polu „Olej 2T” wpisz x dla mieszanki 1:x (np. 50 dla 1:50). Dla pozostałych zostaw puste.</li><li>Wpisz pojemność zbiornika (opcjonalnie). Liczby z przecinkiem wpisuj zgodnie z klawiaturą urządzenia.</li></ol><p class="note">Zmiany zapisują się po wyjściu z pola. Jeśli rodzaj, marka lub typ na karcie wyjdą źle, popraw je w zakładce „Karta pracy” → „Dane sprzętu do nagłówka”.</p></div>${src}
 <button class="btn g" style="margin-top:12px" onclick="seed()">Dodaj przykładowy zestaw (OSP)</button>${dbm()&&hasLoc()?' <button class="btn g" style="margin-top:12px" onclick="imp()">Importuj dane z tego urządzenia</button>':''}</div>`}
 function sn(k,f,v){S.n[k][f]=v===''?'':+v;pn(k)}
-function st(k,f,v){S.n[k][f]=v;pn(k)}
+function st(k,f,v){const n=S.n[k];if(f==='name'&&v!==n.name){n.rodz='';n.marka='';n.typ=''}n[f]=v;pn(k)}
 function an(ty){const id='x'+Date.now();S.n[id]=ty==='v'?{name:'Nowy pojazd',t:'v',per100:20,auto:15,idle:3,tank:'',fuel:'ON',oilr:'',o:Date.now()}:{name:'Nowy sprzęt',t:'e',load:1,idle:0.3,tank:'',fuel:'Pb95',oilr:'',o:Date.now()};pn(id);R()}
 function dn(k){if(arm===k){delete S.n[k];arm=null;dq(k)}else arm=k;R()}
-function R(){pend=0;sig=gs();if(!S.n[eq])eq=Object.keys(S.n)[0]||'';nav();
+function mig(){if(mode==='load')return;['po3','po5'].forEach(k=>{const n=S.n[k];if(n&&!(n.nv>=2)){n.load=12;n.idle=3.6;n.nv=2;pn(k)}})}
+let KK='',KY='',KP='r';
+const MN=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'],ROZ='rozruch kontrolny';
+const PER=[['r','roczna',1,12],['h1','I półrocze',1,6],['h2','II półrocze',7,12],['q1','I kwartał',1,3],['q2','II kwartał',4,6],['q3','III kwartał',7,9],['q4','IV kwartał',10,12]].concat(MN.map((m,i)=>['m'+(i+1),m.toLowerCase(),i+1,i+1]));
+const mins=e=>(+e.load||0)+(+e.idle||0),mo=d=>+String(d).slice(5,7),dpl=d=>String(d).split('-').reverse().join('.'),n2=x=>x?f2(x):'';
+const olp=r=>{const n=S.n[r.eq];return r.ol!=null?+r.ol:n&&n.oilr?r.l/n.oilr:0};
+function kdata(){const p=PER.find(x=>x[0]===KP),E=S.en.filter(e=>e.eq===KK&&yr(e.dt)===KY).sort((a,b)=>a.dt.localeCompare(b.dt)||(a.ts||0)-(b.ts||0)),Q=S.rf.filter(r=>r.eq===KK&&yr(r.dt)===KY).sort((a,b)=>a.dt.localeCompare(b.dt));
+ const inP=x=>mo(x.dt)>=p[2]&&mo(x.dt)<=p[3],bef=x=>mo(x.dt)<p[2],sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),pe_=E.filter(inP),q=Q.filter(inP);
+ const work=pe_.filter(e=>e.ty!==ROZ),roz=pe_.filter(e=>e.ty===ROZ);
+ const c1=(+S.op[KK+'_'+KY]||0)+sum(Q.filter(bef),x=>x.l)-sum(E.filter(bef),x=>x.l),o1=sum(Q.filter(bef),olp)-sum(E.filter(bef),x=>x.oil)/1000;
+ const c2=sum(q,x=>x.l),o2=sum(q,olp),cw=sum(work,x=>x.l),ow=sum(work,x=>x.oil)/1000,cr=sum(roz,x=>x.l),or=sum(roz,x=>x.oil)/1000;
+ return{p,work,roz,q,c1,o1,c2,o2,cw,ow,cr,or,m:sum(work,mins)}}
+const kf=(f,l,ph)=>{const n=S.n[KK];return `<div><label>${l}</label><input type="text" value="${esc(n[f])}" placeholder="${ph||''}" onchange="st(KK,'${f}',this.value);R()"></div>`};
+function zn(name){let t=String(name||''),par='';t=t.replace(/\(([^)]*)\)/g,(m,x)=>{par=x.trim();return' '});
+ const a=t.trim().split(/\s+/).filter(Boolean);let i=1;while(i<a.length&&a[i]===a[i].toLowerCase()&&!/\d/.test(a[i]))i++;
+ const rodz=a.slice(0,i).join(' ');let rest=a.slice(i),marka='';
+ if(rest.length>1&&rest[0].length>=3&&!/\d/.test(rest[0])&&!/^\d$/.test(rest.slice(1).join('')))marka=rest.shift();
+ if(!marka&&par&&!/[,\d]/.test(par))marka=par;
+ return{rodz,marka,typ:rest.join(' ')}}
+const zv=(n,f)=>n[f]||zn(n.name)[f];
+function zs(f,v){const a=zn(S.n[KK].name)[f];st(KK,f,v.trim()===a?'':v.trim());R()}
+const za=(f,l)=>`<div><label>${l}</label><input type="text" data-z="${f}" value="${esc(zv(S.n[KK],f))}" onchange="zs('${f}',this.value)"></div>`;
+function kpaper(d){const n=S.n[KK],dot=(v,w)=>`<span class="dot" style="min-width:${w}px">${esc(v)}</span>`,num=n['nk_'+KY+'_'+KP]||'';
+ const grid=MN.map((m,i)=>{const L=d.roz.filter(e=>mo(e.dt)===i+1),c=[];for(let j=0;j<Math.max(10,L.length);j++)c.push(`<td class="c">${L[j]?String(L[j].dt).slice(8,10)+'.'+String(L[j].dt).slice(5,7):''}</td>`);return `<tr><th class="l">${m}</th>${c.join('')}</tr>`}).join('');
+ const cnt={};d.roz.forEach(e=>cnt[mo(e.dt)]=(cnt[mo(e.dt)]||0)+1);const ile=d.p[2]===d.p[3]?(cnt[d.p[2]]||0):Object.keys(cnt).map(k=>MN[k-1].toLowerCase()+': '+cnt[k]).join(', ');
+ const cols=Math.max(10,...MN.map((m,i)=>d.roz.filter(e=>mo(e.dt)===i+1).length));
+ const rows=d.work.map(e=>`<tr><td>${dpl(e.dt)}</td><td>${esc(e.who)}</td><td class="c">${mins(e)}</td><td>${esc([rt(e),e.pu||e.ty].filter(Boolean).join('; '))}</td><td></td></tr>`);while(rows.length<15)rows.push('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>');
+ const rf=d.q.map(r=>`<tr><td>${dpl(r.dt)}</td><td>${esc(r.doc)}</td><td class="c">${f2(r.l)}</td><td class="c">${n2(olp(r))}</td><td></td><td></td></tr>`);while(rf.length<5)rf.push('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>');
+ const ol=x=>n.oilr||x?f2(x):'–';const line=(i,t,a,b)=>`<tr><td class="c">${i}</td><td colspan="3"><b>${t}</b></td><td class="c">${f2(a)}</td><td class="c">${ol(b)}</td></tr>`;
+ const okres=d.p[0]==='r'?'roczna':d.p[1];
+ return `<div id="paper">
+<p class="r sm">${esc(n.zal)}</p><p class="r"><b>Nr ewidencyjny karty pracy</b><br><br>${dot(num,120)}<br><b>Nr kolejny/rok</b></p>
+<p>( pieczęć jednostki OSP )${S.unit?' &nbsp; '+esc(S.unit):''}</p>
+<p class="c t"><b>OKRESOWA KARTA PRACY<br>SPRZĘTU SILNIKOWEGO</b></p>
+<p class="c"><b>NA OKRES ${dot(okres,300)} ${esc(KY)} r.<br>( wpisać, nazwę miesiąca, kwartalna - nr kwartału, półroczna – nr półrocza , roczna )</b></p>
+<div class="two"><p><b>Rodzaj sprzętu</b> ${dot(zv(n,'rodz'),200)}</p><p><b>Marka</b> ${dot(zv(n,'marka'),180)}</p><p><b>Typ</b> ${dot(zv(n,'typ'),240)}</p><p><b>Nr ewidencyjny</b> ${dot(n.nrew,130)}</p></div>
+<p><b>Norma eksploatacyjna na 1 godzinę pracy w litrach</b> ${dot(String(n.load).replace('.',','),60)} <b>Rodzaj paliwa</b> ${dot(n.fuel,100)}</p>
+<p class="c"><b>Wykonanie rozruchów silnika ( czas trwania 1 rozruchu 1 minuta )<br>ilość rozruchów w miesiącu</b> ${dot(ile,90)}</p>
+<table class="rz"><tr><th class="l" style="width:130px">Miesiąc</th><th colspan="${cols}">Daty rozruchów</th></tr>${grid}</table>
+<table class="log"><thead><tr><th>Data</th><th>Nazwisko i imię obsługującego</th><th>minut pracy</th><th>cel użycia</th><th>podpis dysponenta</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+<p class="c t"><b>ROZLICZENIE MATERIAŁÓW PĘDNYCH</b></p>
+<table><tr><th colspan="4">Pobrano w l</th><th rowspan="2">Podpis mechanika</th><th rowspan="2">Podpis magazyniera</th></tr><tr><th>Data</th><th>Nr kwitu</th><th>paliwa</th><th>oleju</th></tr>${rf.join('')}</table>
+<table class="sum"><tr><td style="border:0"></td><td colspan="3" class="r" style="border:0"><b>litrów</b></td><th>paliwa</th><th>oleju</th></tr>
+${line(1,'Pozostało z ubiegłego okresu',d.c1,d.o1)}${line(2,'Pobrano w okresie bieżącym',d.c2,d.o2)}${line(3,'RAZEM',d.c1+d.c2,d.o1+d.o2)}
+<tr><td class="c">4</td><td><b>Przepracowano<br>godzin i minut</b></td><td class="c">${Math.floor(d.m/60)} godz. ${d.m%60} min</td><td><b>5. Zużyto</b></td><td class="c">${f2(d.cw)}</td><td class="c">${ol(d.ow)}</td></tr>
+${line(5,'Zużyto na rozruchy kontrolne',d.cr,d.or)}${line(6,'Zużyto w ciągu okresu – razem 5 + 6',d.cw+d.cr,d.ow+d.or)}${line(7,'Pozostało na okres następny',d.c1+d.c2-d.cw-d.cr,d.o1+d.o2-d.ow-d.or)}</table>
+<div class="two sg"><p><b>Obliczył</b><br><br>..........................................<br><small>( imię i nazwisko – podpis )</small></p><p><b>Sprawdził</b><br><br>..........................................<br><small>( imię i nazwisko – podpis )</small></p></div>
+<p class="sm">Pieczęć i podpis Naczelnika OSP stwierdzającego<br>Zgodność zapisów w karcie ze stanem faktycznym</p></div>`}
+function K(){const ks=Object.keys(S.n).filter(k=>S.n[k].t!=='v');if(!ks.length)return emp();if(!ks.includes(KK))KK=ks[0];if(!KY)KY=CY();const d=kdata();
+ const all=d.work.concat(d.roz).sort((a,b)=>a.dt.localeCompare(b.dt));
+ const list=all.map(e=>ed==='k'+e.id&&ED?`<tr><td><input type="date" value="${esc(ED.dt)}" oninput="ED.dt=this.value"></td><td><input type="text" value="${esc(ED.who)}" oninput="ED.who=this.value"></td><td><input type="number" min="0" value="${ED.load==null?'':ED.load}" oninput="ED.load=+this.value"></td><td><input type="number" min="0" value="${ED.idle==null?'':ED.idle}" oninput="ED.idle=+this.value"></td><td><input type="text" value="${esc(ED.pu)}" oninput="ED.pu=this.value"></td><td><button class="btn g" onclick="ksave()">Zapisz</button> <button class="btn g" onclick="ec()">Anuluj</button></td></tr>`:`<tr><td>${dpl(e.dt)}</td><td>${esc(e.who)}</td><td>${+e.load||0}</td><td>${+e.idle||0}</td><td>${esc(e.ty===ROZ?ROZ:e.pu||e.ty)}</td><td><button class="btn g" onclick="kedit(${e.id})">Edytuj</button> <button class="btn g" onclick="del(${e.id})">${arm===e.id?'Na pewno?':'Usuń'}</button></td></tr>`).join('');
+ const oils=d.q.map(r=>`<tr><td>${dpl(r.dt)}</td><td>${esc(r.doc)}</td><td>${f2(r.l)}</td><td><input type="number" min="0" step="any" value="${Math.round(olp(r)*1000)/1000||''}" onchange="koil(${r.id},this.value)"></td></tr>`).join('');
+ return `<div class="card"><div class="grid"><div><label>Sprzęt</label><select onchange="KK=this.value;ed=null;R()">${ks.map(k=>`<option value="${k}" ${k===KK?'selected':''}>${esc(S.n[k].name)}</option>`).join('')}</select></div><div><label>Rok</label><select onchange="KY=this.value;ed=null;R()">${years().map(y=>`<option ${y===KY?'selected':''}>${y}</option>`).join('')}</select></div><div><label>Okres</label><select onchange="KP=this.value;ed=null;R()">${PER.map(p=>`<option value="${p[0]}" ${p[0]===KP?'selected':''}>${p[1]}</option>`).join('')}</select></div></div>
+<p class="note">Karta pokazuje sprzęt wybrany powyżej. Pojazdy nie mają tej karty (ich wpisy są w Dzienniku).</p><button class="btn" onclick="window.print()">Drukuj / zapisz PDF</button> <button class="btn" onclick="kdoc()">Pobierz do Worda</button></div>
+<details class="card"><summary style="cursor:pointer;font-weight:600">Dane sprzętu do nagłówka</summary><div class="grid" style="margin-top:10px">${za('rodz','Rodzaj sprzętu')}${za('marka','Marka')}${za('typ','Typ')}${kf('nrew','Nr ewidencyjny sprzętu')}${kf('nk_'+KY+'_'+KP,'Nr ewidencyjny karty (nr/rok)','1/'+KY)}${kf('zal','Podstawa (załącznik do zarządzenia)')}</div></details>
+<div class="card"><p class="h">Dodaj wiersz pracy</p><div class="grid"><div><label>Data</label><input id="kd" type="date" value="${today()}"></div><div><label>Nazwisko i imię obsługującego</label><input id="kw" type="text"></div><div><label>Minuty pod obciążeniem</label><input id="km" type="number" min="0"></div><div><label>Minuty na jałowych</label><input id="ki" type="number" min="0"></div><div><label>Cel użycia</label><input id="kc" type="text"></div></div><button class="btn" onclick="kadd(false)">+ Dodaj wiersz</button> <button class="btn" onclick="kadd(true)">+ Dodaj rozruch (1 min)</button><p class="note" id="kmsg">Rozruch zapisuje się z datą i nazwiskiem z pól powyżej. Wiersze trafiają też do Dziennika i Bilansu.</p></div>
+<div class="card"><p class="h">Wiersze w wybranym okresie</p><div class="tw"><table><tr><th>Data</th><th>Obsługujący</th><th>Obciąż.</th><th>Jałowe</th><th>Cel</th><th></th></tr>${list||'<tr><td colspan="6">Brak wierszy.</td></tr>'}</table></div>${d.q.length?`<p class="h" style="margin-top:12px">Olej pobrany (l) – liczony z normy mieszanki, możesz poprawić; puste pole przywraca wyliczenie</p><div class="tw"><table><tr><th>Data</th><th>Nr kwitu</th><th>Paliwo</th><th>Olej</th></tr>${oils}</table></div>`:'<p class="note">Tankowania dodajesz w zakładce Bilans.</p>'}</div>
+<div class="pw"><div class="tw">${kpaper(d)}</div></div>`}
+function kadd(roz){const n=S.n[KK],dt=$('#kd').value||today(),load=roz?1:+$('#km').value||0,idle=roz?0:+$('#ki').value||0;if(!(load+idle>0)){$('#kmsg').textContent='Wpisz minuty pracy.';return}
+ const l=calc({load,idle},KK);KY=yr(dt);const p=PER.find(x=>x[0]===KP);if(mo(dt)<p[2]||mo(dt)>p[3])KP='r';
+ pe({id:Date.now(),ts:Date.now(),dt,eq:KK,nm:n.name,who:$('#kw').value.trim(),pu:roz?'':$('#kc').value.trim(),ty:roz?ROZ:'',fr:'',vi:'',to:'',load,idle,l,oil:n.oilr?l*1000/n.oilr:0});R()}
+function kedit(id){const e=S.en.find(x=>x.id===id);if(!e)return;ED=J(e);ed='k'+id;arm=null;R()}
+function ksave(){const e=S.en.find(x=>x.id===ED.id),n=S.n[KK];if(!e||!((+ED.load||0)+(+ED.idle||0)>0))return;const l=calc(ED,KK);Object.assign(e,ED,{l,oil:n.oilr?l*1000/n.oilr:0});dbm()?w(DB.doc('entries/'+e.id).set(J(e))):sv();ed=null;ED=null;R()}
+function koil(id,v){const x=S.rf.find(r=>r.id===id);if(!x)return;if(v==='')delete x.ol;else x.ol=+v;dbm()?w(DB.doc('refuels/'+id).set(J(x))):sv();R()}
+const PCSS='#paper{background:#fff;color:#000;font:14px/1.35 "Times New Roman",Liberation Serif,serif;width:780px;margin:0 auto;padding:24px}#paper p{margin:0 0 14px}#paper table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:13px}#paper th,#paper td{border:1px solid #000;padding:3px 5px;color:#000;white-space:normal;text-align:center}#paper td{text-align:left;height:22px}#paper .l{text-align:left}#paper .c{text-align:center}#paper .r{text-align:right}#paper .t{font-size:17px}#paper .sm{font-size:12px}#paper .dot{display:inline-block;border-bottom:1px dotted #000;text-align:center;padding:0 6px}#paper .two{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}#paper tr{break-inside:avoid}#paper .sum,#paper .sg{break-inside:avoid}#paper .rz{table-layout:fixed}#paper .rz td{padding:3px 1px;font-size:11px;text-align:center}';
+function kdoc(){const h='<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm}'+PCSS.replace('width:780px','width:100%')+'.two p{display:block}</style></head><body>'+$('#paper').outerHTML+'</body></html>';
+ const name='karta-pracy-'+S.n[KK].name.replace(/[^\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ-]+/g,'_')+'-'+KY+'-'+KP+'.doc',u=URL.createObjectURL(new Blob(['\ufeff'+h],{type:'application/msword'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},1500)}
+document.head.insertAdjacentHTML('beforeend','<style>'+PCSS+'@media print{@page{size:A4;margin:10mm}body{background:#fff}body.kp main>*:not(#v),body.kp #v>*:not(.pw){display:none!important}body.kp main{max-width:none;padding:0}body.kp .tw{overflow:visible}body.kp #paper{width:100%;padding:0}}</style>');
+function R(){document.body.classList.toggle('kp',tab==='k');mig();pend=0;sig=gs();if(!S.n[eq])eq=Object.keys(S.n)[0]||'';nav();
  if(mode==='load'){$('#v').innerHTML='<div class="card">'+(window._fblogin?'Zaloguj się powyżej, aby korzystać ze wspólnej karty.':'Łączenie z synchronizacją…')+'</div>';return}
- $('#v').innerHTML={w:W,d:Dz,b:B,n:N,x:X}[tab]();if(tab==='w'&&eq)W2();const u=$('#un');if(u&&document.activeElement!==u){u.value=S.unit||'';u.disabled=!!S.unit;const lb=document.querySelector('label[for=un]');if(lb)lb.textContent=S.unit?'Jednostka / nazwa karty (zablokowana, zmiana w zakładce Eksport)':'Jednostka / nazwa karty'}}
+ $('#v').innerHTML={w:W,d:Dz,b:B,k:K,n:N,x:X}[tab]();if(tab==='w'&&eq)W2();const u=$('#un');if(u&&document.activeElement!==u){u.value=S.unit||'';u.disabled=!!S.unit;const lb=document.querySelector('label[for=un]');if(lb)lb.textContent=S.unit?'Jednostka / nazwa karty (zablokowana, zmiana w zakładce Eksport)':'Jednostka / nazwa karty'}}
 stt();R();start();
 </script>
 <script type="module" onerror="window.dg&&dg('BŁĄD: nie udało się załadować Firebase SDK z gstatic.com (brak internetu, blokada reklam lub sieci).')">
