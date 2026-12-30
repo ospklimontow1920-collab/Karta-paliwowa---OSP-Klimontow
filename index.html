@@ -4,7 +4,7 @@
 <title>Karta paliwowa – pojazd i sprzęt spalinowy</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3261e">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<script>window.fbReady=new Promise(function(r){window._fbres=r});window._dg=[];window.dg=function(m){_dg.push(new Date().toLocaleTimeString()+'  '+m);var e=document.getElementById('dgb');if(e)e.textContent=_dg.join('\n')};dg('Wersja pliku: 30.12.2026-D');dg('Adres strony: '+location.host)</script><script src="config.js"></script>
+<script>window.fbReady=new Promise(function(r){window._fbres=r});window._dg=[];window.dg=function(m){_dg.push(new Date().toLocaleTimeString()+'  '+m);var e=document.getElementById('dgb');if(e)e.textContent=_dg.join('\n')};dg('Wersja pliku: 30.12.2026-E');dg('Adres strony: '+location.host)</script><script src="config.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--sf:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#dcdad2;--ac:#b3261e;--ac2:#fbe9e7;--ok:#2e6b3a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161615;--sf:#222220;--tx:#eeede8;--mu:#a09f97;--bd:#3a3935;--ac:#ff6b5f;--ac2:#3a2220;--ok:#6fcf86}}
@@ -119,7 +119,7 @@ function calc(q,id){const n=S.n[id],v=k=>+q[k]||0;
  return v('load')/60*n.load+v('idle')/60*n.idle}
 function nav(){$('#nav').innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';arm=null;ed=null;MS='';R()">${T[k]}</button>`).join('')}
 const opts=(sel)=>Object.keys(S.n).map(k=>`<option value="${k}" ${k==sel?'selected':''}>${esc(S.n[k].name)}</option>`).join('');
-function lastKm(){const l=S.en.filter(e=>e.eq==='veh'&&e.k1!=null).sort((a,b)=>a.ts-b.ts).pop();return l?l.k1:''}
+function lastKm(){const l=S.en.filter(e=>e.eq===eq&&e.k1!=null).sort((a,b)=>a.dt.localeCompare(b.dt)||a.ts-b.ts).pop();return l?l.k1:''}
 function fld(id,l,v,ex=''){return `<div><label for="${id}">${l}</label><input id="${id}" type="${ex.includes('date')?'date':ex.includes('text')?'text':'number'}" min="0" step="any" value="${v==null?'':v}" ${ex} oninput="pv()"></div>`}
 function W(){if(!Object.keys(S.n).length)return emp();return `<div class="card"><div class="grid"><div><label for="eq">Pojazd / sprzęt</label><select id="eq" onchange="eq=this.value;W2()">${opts(eq)}</select></div>${fld('dt','Data',today(),'type="date" text-x').replace('type="number"','type="date"')}<div><label for="ty">Rodzaj zdarzenia</label><select id="ty">${tyo('')}</select></div></div>
 <div class="grid" id="fl" style="margin-top:10px"></div>
