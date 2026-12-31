@@ -4,7 +4,7 @@
 <title>Karta paliwowa – pojazd i sprzęt spalinowy</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#b3261e">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<script>window.fbReady=new Promise(function(r){window._fbres=r});window._dg=[];window.dg=function(m){_dg.push(new Date().toLocaleTimeString()+'  '+m);var e=document.getElementById('dgb');if(e)e.textContent=_dg.join('\n')};dg('Wersja pliku: 30.12.2026-K');dg('Adres strony: '+location.host)</script><script src="config.js"></script>
+<script>window.fbReady=new Promise(function(r){window._fbres=r});window._dg=[];window.dg=function(m){_dg.push(new Date().toLocaleTimeString()+'  '+m);var e=document.getElementById('dgb');if(e)e.textContent=_dg.join('\n')};dg('Wersja pliku: 31.12.2026-M');dg('Adres strony: '+location.host)</script><script src="config.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--sf:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#dcdad2;--ac:#b3261e;--ac2:#fbe9e7;--ok:#2e6b3a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161615;--sf:#222220;--tx:#eeede8;--mu:#a09f97;--bd:#3a3935;--ac:#ff6b5f;--ac2:#3a2220;--ok:#6fcf86}}
@@ -32,6 +32,12 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;white-sp
 td input{min-width:70px;padding:5px}.neg{color:var(--ac);font-weight:600}.pos{color:var(--ok);font-weight:600}
 .note{font-size:12px;color:var(--mu);margin:8px 0 0}.h{font-weight:600;margin:0 0 8px}
 @media print{nav,.btn,.g{display:none}body{background:#fff;color:#000}}
+#pp{position:fixed;left:0;right:0;top:0;height:100%;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:center;justify-content:center;padding:8px}
+#ppb{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:14px;width:min(640px,94vw);height:min(360px,100%);display:flex;flex-direction:column;gap:10px}
+#ppt{flex:1;min-height:60px;width:100%;resize:none;font:18px/1.45 system-ui,sans-serif;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+#pp .row{display:flex;gap:10px}#pp .row button{flex:1;margin:0;padding:12px;font-size:16px}#pp .row .btn.g{border-width:1px}
+@media (max-width:700px),(max-height:500px){#ppb{width:96vw;height:80%}}
+@media print{#pp{display:none!important}}
 </style></head><body><main>
 <h1>Karta paliwowa</h1>
 <p class="sub" id="st"></p>
@@ -39,6 +45,7 @@ td input{min-width:70px;padding:5px}.neg{color:var(--ac);font-weight:600}.pos{co
 <div id="lg" class="card" hidden><p class="h">Logowanie</p><div class="grid"><div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"></div><div><label for="pw">Hasło</label><input id="pw" type="password" autocomplete="current-password"></div></div><button class="btn" id="lgb">Zaloguj</button> <button class="btn g" id="lgl" style="margin-top:12px">Pracuj lokalnie (bez synchronizacji)</button><p class="note" id="lge"></p></div>
 <button id="lo" class="btn g" hidden style="margin-bottom:10px">Wyloguj</button><div class="card" style="padding:10px"><label for="un">Jednostka / nazwa karty</label><input id="un" type="text" placeholder="np. OSP Kowalewo" onchange="su(this.value.trim());R()"></div>
 <input type="file" id="af" accept="image/*,application/pdf" hidden onchange="at(this)"><div id="ov" hidden onclick="if(event.target===this)this.hidden=true"></div>
+<div id="pp" hidden><div id="ppb" role="dialog" aria-modal="true" aria-labelledby="ppl"><b id="ppl"></b><textarea id="ppt" enterkeyhint="done"></textarea><div class="row"><button class="btn" id="pps">Zapisz</button><button class="btn g" id="ppc">Anuluj</button></div></div></div>
 <nav id="nav"></nav><div id="v"><noscript>Ta strona wymaga JavaScript. Otwórz plik w przeglądarce Chrome, a nie w podglądzie pliku.</noscript></div>
 <p class="note">Normy z oznaczeniem (e) w przykładowym zestawie to estymacje, nie dane producenta – zweryfikuj je pomiarem (zatankuj do pełna, pracuj zmierzony czas, dolej) i popraw w zakładce Normy.</p>
 </main>
@@ -71,8 +78,8 @@ function imp(){let i=0;for(const k in LOC.n){const o=J(LOC.n[k]);o.o=o.o||++i;S.
 function stt(){const se=$('#st');if(!se)return;se.textContent=ERR||{load:'Łączenie z synchronizacją…',db:'● Synchronizacja włączona: dane są wspólne dla wszystkich urządzeń i osób z dostępem do tej strony.',local:'Tryb lokalny: dane są tylko w tej przeglądarce i nie synchronizują się.'}[mode]}
 function emp(){return `<div class="card"><p class="h">Lista sprzętu jest pusta</p><p class="note">Dodaj własny sprzęt w zakładce Normy („+ Dodaj sprzęt” lub „+ Dodaj pojazd”) albo wczytaj przykładowy zestaw.</p><button class="btn" onclick="seed()">Wczytaj przykładowy zestaw (OSP)</button> <button class="btn g" onclick="tab='n';R()">Przejdź do Norm</button>${dbm()&&hasLoc()?'<p class="note">Na tym urządzeniu są dane zapisane lokalnie (sprzed synchronizacji).</p><button class="btn g" onclick="imp()">Importuj dane z tego urządzenia</button>':''}</div>`}
 const gs=()=>Object.keys(S.n).map(k=>k+S.n[k].name).join('|');
-function ty(){const f=document.activeElement;return f&&$('#v').contains(f)&&/INPUT|SELECT/.test(f.tagName)}
-function upd(){mig();if(tab==='w'&&gs()===sig)return;if(ty()){pend=1;return}R()}
+function ty(){if(PI)return true;const f=document.activeElement;return f&&$('#v').contains(f)&&/INPUT|SELECT/.test(f.tagName)}
+function upd(){mig();if(PI){pend=1;return}if(tab==='w'&&gs()===sig)return;if(ty()){pend=1;return}R()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!ty()){pend=0;R()}},300));
 const cq=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"',cm=x=>String(Math.round(x*100)/100).replace('.',','),cl=a=>a.map(cq).join(';');
 function build(t){const L=[],ok=(k,d)=>(!fx||k===fx)&&(!fy||yr(d)===fy);let nm;
@@ -279,12 +286,12 @@ function K(){const ks=Object.keys(S.n).filter(k=>S.n[k].t!=='v');if(!ks.length)r
  return `<div class="card"><div class="grid"><div><label>Sprzęt</label><select onchange="KK=this.value;ed=null;R()">${ks.map(k=>`<option value="${k}" ${k===KK?'selected':''}>${esc(S.n[k].name)}</option>`).join('')}</select></div><div><label>Rok</label><select onchange="KY=this.value;ed=null;R()">${years().map(y=>`<option ${y===KY?'selected':''}>${y}</option>`).join('')}</select></div><div><label>Okres</label><select onchange="KP=this.value;ed=null;R()">${PER.map(p=>`<option value="${p[0]}" ${p[0]===KP?'selected':''}>${p[1]}</option>`).join('')}</select></div></div>
 <p class="note">Karta pokazuje sprzęt wybrany powyżej. Pojazdy nie mają tej karty (ich wpisy są w Dzienniku).</p><button class="btn" onclick="window.print()">Drukuj / zapisz PDF</button> <button class="btn" onclick="kdoc()">Pobierz do Worda</button></div>
 <details class="card"><summary style="cursor:pointer;font-weight:600">Dane sprzętu do nagłówka</summary><div class="grid" style="margin-top:10px">${za('rodz','Rodzaj sprzętu')}${za('marka','Marka')}${za('typ','Typ')}${kf('nrew','Nr ewidencyjny sprzętu')}${kf('nk_'+KY+'_'+KP,'Nr ewidencyjny karty (nr/rok)','1/'+KY)}${kf('zal','Podstawa (załącznik do zarządzenia)')}</div></details>
-<div class="card"><p class="h">Dodaj wiersz pracy</p><div class="grid"><div><label>Data</label><input id="kd" type="date" value="${today()}"></div><div><label>Nazwisko i imię obsługującego</label><input id="kw" type="text"></div><div><label>Minuty pod obciążeniem</label><input id="km" type="number" min="0"></div><div><label>Minuty na jałowych</label><input id="ki" type="number" min="0"></div><div><label>Cel użycia</label><input id="kc" type="text"></div></div><button class="btn" onclick="kadd(false)">+ Dodaj wiersz</button> <button class="btn" onclick="kadd(true)">+ Dodaj rozruch (1 min)</button><p class="note" id="kmsg">Rozruch zapisuje się z datą i nazwiskiem z pól powyżej. Wiersze trafiają też do Dziennika i Bilansu.</p></div>
+<div class="card"><p class="h">Dodaj rozruch</p><div class="grid"><div><label>Data</label><input id="kd" type="date" value="${today()}"></div><div><label>Nazwisko i imię obsługującego</label><input id="kw" type="text"></div></div><button class="btn" onclick="kadd()">+ Dodaj rozruch (1 min)</button><p class="note">Rozruch zapisuje się z datą i nazwiskiem z pól powyżej. Pracę sprzętu dodajesz w zakładce „Nowy wpis” – pojawi się na karcie, w Dzienniku i Bilansie.</p></div>
 <div class="card"><p class="h">Wiersze w wybranym okresie</p><div class="tw"><table><tr><th>Data</th><th>Obsługujący</th><th>Obciąż.</th><th>Jałowe</th><th>Cel</th><th></th></tr>${list||'<tr><td colspan="6">Brak wierszy.</td></tr>'}</table></div>${d.q.length?`<p class="h" style="margin-top:12px">Olej pobrany (l) – liczony z normy mieszanki, możesz poprawić; puste pole przywraca wyliczenie</p><div class="tw"><table><tr><th>Data</th><th>Nr kwitu</th><th>Paliwo</th><th>Olej</th></tr>${oils}</table></div>`:'<p class="note">Tankowania dodajesz w zakładce Bilans.</p>'}</div>
 <div class="pw"><div class="tw">${kpaper(d)}</div></div>`}
-function kadd(roz){const n=S.n[KK],dt=$('#kd').value||today(),load=roz?1:+$('#km').value||0,idle=roz?0:+$('#ki').value||0;if(!(load+idle>0)){$('#kmsg').textContent='Wpisz minuty pracy.';return}
+function kadd(){const n=S.n[KK],dt=$('#kd').value||today(),load=1,idle=0;
  const l=calc({load,idle},KK);KY=yr(dt);const p=PER.find(x=>x[0]===KP);if(mo(dt)<p[2]||mo(dt)>p[3])KP='r';
- pe({id:Date.now(),ts:Date.now(),dt,eq:KK,nm:n.name,who:$('#kw').value.trim(),pu:roz?'':$('#kc').value.trim(),ty:roz?ROZ:'',fr:'',vi:'',to:'',load,idle,l,oil:n.oilr?l*1000/n.oilr:0});R()}
+ pe({id:Date.now(),ts:Date.now(),dt,eq:KK,nm:n.name,who:$('#kw').value.trim(),pu:'',ty:ROZ,fr:'',vi:'',to:'',load,idle,l,oil:n.oilr?l*1000/n.oilr:0});R()}
 function kedit(id){const e=S.en.find(x=>x.id===id);if(!e)return;ED=J(e);ed='k'+id;arm=null;R()}
 function ksave(){const e=S.en.find(x=>x.id===ED.id),n=S.n[KK];if(!e||!((+ED.load||0)+(+ED.idle||0)>0))return;const l=calc(ED,KK);Object.assign(e,ED,{l,oil:n.oilr?l*1000/n.oilr:0});dbm()?w(DB.doc('entries/'+e.id).set(J(e))):sv();ed=null;ED=null;R()}
 function koil(id,v){const x=S.rf.find(r=>r.id===id);if(!x)return;if(v==='')delete x.ol;else x.ol=+v;dbm()?w(DB.doc('refuels/'+id).set(J(x))):sv();R()}
@@ -295,6 +302,21 @@ document.head.insertAdjacentHTML('beforeend','<style>'+PCSS+'@media print{@page{
 function R(){document.body.classList.toggle('kp',tab==='k');mig();pend=0;sig=gs();if(!S.n[eq])eq=Object.keys(S.n)[0]||'';nav();
  if(mode==='load'){$('#v').innerHTML='<div class="card">'+(window._fblogin?'Zaloguj się powyżej, aby korzystać ze wspólnej karty.':'Łączenie z synchronizacją…')+'</div>';return}
  $('#v').innerHTML={w:W,d:Dz,b:B,k:K,n:N,x:X}[tab]();if(tab==='w'&&eq)W2();const u=$('#un');if(u&&document.activeElement!==u){u.value=S.unit||'';u.disabled=!!S.unit;const lb=document.querySelector('label[for=un]');if(lb)lb.textContent=S.unit?'Jednostka / nazwa karty (zablokowana, zmiana w zakładce Eksport)':'Jednostka / nazwa karty'}}
+let PI=null;
+function plab(i){if(i.id){const l=document.querySelector('label[for="'+i.id+'"]');if(l)return l.textContent}
+ const b=i.parentElement&&i.parentElement.querySelector(':scope>label');if(b)return b.textContent;
+ if(i.placeholder)return i.placeholder;
+ const td=i.closest('td');if(td){const h=td.closest('table').rows[0].cells[td.cellIndex];if(h)return h.textContent}
+ return'Wpisz tekst'}
+function pfit(){const v=window.visualViewport,p=$('#pp');if(v&&p&&!p.hidden){p.style.top=v.offsetTop+'px';p.style.height=v.height+'px'}}
+function popen(i){PI=i;i.blur();$('#ppl').textContent=plab(i);const t=$('#ppt');t.value=i.value;$('#pp').hidden=false;pfit();t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+function pclose(save){const i=PI;if(!i)return;const val=$('#ppt').value.replace(/\s*\n\s*/g,' ');PI=null;$('#pp').hidden=true;
+ if(save&&val!==i.value){i.value=val;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
+ if(pend){pend=0;R()}}
+document.addEventListener('click',e=>{const i=e.target;if(i&&i.matches&&i.matches('main input[type=text]')&&!i.disabled&&!i.readOnly){e.preventDefault();popen(i)}});
+$('#pps').onclick=()=>pclose(true);$('#ppc').onclick=()=>pclose(false);
+$('#ppt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pclose(true)}else if(e.key==='Escape')pclose(false)});
+if(window.visualViewport){visualViewport.addEventListener('resize',pfit);visualViewport.addEventListener('scroll',pfit)}
 stt();R();start();
 </script>
 <script type="module" onerror="window.dg&&dg('BŁĄD: nie udało się załadować Firebase SDK z gstatic.com (brak internetu, blokada reklam lub sieci).')">
